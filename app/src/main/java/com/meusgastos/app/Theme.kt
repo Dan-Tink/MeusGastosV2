@@ -258,6 +258,7 @@ private val CategoryColors = mapOf(
     "Compras" to Color(0xFFD4A017),
     "Mercado" to Color(0xFF0E9AA7),
     "Combustível" to Color(0xFFB07A45),
+    "Auto cuidado" to Color(0xFFCF5FA6),
     "Contas" to Color(0xFF6B7F99),
     "Outros" to Color(0xFF7A8C80)
 )

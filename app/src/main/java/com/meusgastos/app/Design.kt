@@ -22,6 +22,10 @@ import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.LocalGroceryStore
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.LocalParking
+import androidx.compose.material.icons.filled.TwoWheeler
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Bolt
@@ -98,6 +102,7 @@ fun categoryIcon(name: String): ImageVector = when (name) {
     "Mercado" -> Icons.Default.LocalGroceryStore
     "Combustível" -> Icons.Default.LocalGasStation
     "Estacionamento" -> Icons.Default.LocalParking
+    "Auto cuidado" -> CombScissorsIcon
     "Contas" -> Icons.Default.ReceiptLong
     "Outros" -> Icons.Default.MoreHoriz
     else -> Icons.Default.Category
@@ -302,6 +307,26 @@ fun AmountHero(
     }
 }
 
+/** Pente com tesoura (não existe pronto na biblioteca): traço simples, igual ao dos outros ícones. */
+val CombScissorsIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "CombScissors",
+        defaultWidth = 24.dp, defaultHeight = 24.dp,
+        viewportWidth = 24f, viewportHeight = 24f
+    ).addPath(
+        pathData = PathParser().parsePathString(
+            "M3.2 2.5L8.8 17.1M9.2 2.5L3.4 17.1" +
+                "M14.5 2.5V21.5M14.5 5.5H21.5M14.5 10H21.5M14.5 14.5H21.5M14.5 19H21.5" +
+                "M5.5 19.2a2.1 2.1 0 1 0 -4.2 0a2.1 2.1 0 1 0 4.2 0" +
+                "M11.3 19.2a2.1 2.1 0 1 0 -4.2 0a2.1 2.1 0 1 0 4.2 0"
+        ).toNodes(),
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 1.8f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
+    ).build()
+}
+
 /** Ícones que o usuário pode escolher para um gasto (a chave é o que fica salvo). */
 val ExpenseIcons: List<Pair<String, ImageVector>> = listOf(
     "cafe" to Icons.Default.LocalCafe,
@@ -321,6 +346,8 @@ val ExpenseIcons: List<Pair<String, ImageVector>> = listOf(
     "jogos" to Icons.Default.SportsEsports,
     "cinema" to Icons.Default.Movie,
     "musica" to Icons.Default.MusicNote,
+    "moto" to Icons.Default.TwoWheeler,
+    "autocuidado" to CombScissorsIcon,
     "academia" to Icons.Default.FitnessCenter,
     "pet" to Icons.Default.Pets,
     "escola" to Icons.Default.School,

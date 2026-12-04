@@ -636,6 +636,12 @@ val DefaultCategories = listOf(
     "Alimentação", "Transporte", "Moradia", "Saúde", "Lazer", "Compras", "Contas", "Outros"
 )
 
+/** Categoria "Auto cuidado": entra uma única vez (instalações novas e na migração 12 -> 13). */
+private fun autoCuidadoSql(db: SupportSQLiteDatabase) {
+    db.execSQL("INSERT OR IGNORE INTO categories(name, icon) VALUES ('Auto cuidado', 'autocuidado')")
+    db.execSQL("UPDATE categories SET icon = 'autocuidado' WHERE name = 'Auto cuidado' AND icon IS NULL")
+}
+
 private fun categoriesInsertSql(): String =
     "INSERT INTO categories(name) VALUES " + DefaultCategories.joinToString(", ") { "('$it')" }
 
@@ -1006,6 +1012,11 @@ private val MIGRATION_11_12 = object : Migration(11, 12) {
     }
 }
 
+/** 12 -> 13: só acrescenta a categoria "Auto cuidado" (nada é apagado nem alterado). */
+private val MIGRATION_12_13 = object : Migration(12, 13) {
+    override fun migrate(db: SupportSQLiteDatabase) = autoCuidadoSql(db)
+}
+
 /** 10 -> 11: ícone próprio por categoria (coluna nova e opcional; nada é apagado). */
 private val MIGRATION_10_11 = object : Migration(10, 11) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -1038,7 +1049,7 @@ private val MIGRATION_9_10 = object : Migration(9, 10) {
         Recurring::class, PendingTx::class, FixedIncome::class, Debt::class, DebtPayment::class,
         FixedExpense::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -1054,11 +1065,12 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "meus_gastos.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             db.execSQL("INSERT INTO types(name, fixed) VALUES ('Fixa', 1), ('Variável', 0)")
                             db.execSQL(categoriesInsertSql())
+                            autoCuidadoSql(db)
                         }
                     }).build().also { instance = it }
             }
